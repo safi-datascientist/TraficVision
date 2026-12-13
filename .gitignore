@@ -1,0 +1,19 @@
+.vercel
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Python
+venv/
+vevn/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Jupyter
+.ipynb_checkpoints/
+
+# IDE
+.vscode/
+.idea/
