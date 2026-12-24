@@ -1,105 +1,124 @@
+ <div align="center">
+
 # 🚦 TrafficVision – AI Traffic Sign Recognition
 
-TrafficVision is an AI-powered traffic sign recognition system that classifies traffic signs from uploaded images and provides human-readable explanations using Generative AI.
+### Recognize the sign. Understand the road.
 
-It combines a trained **ResNet50** image-classification model with **Groq AI**, exposing the functionality through a **FastAPI** backend and a modern web interface.
+**An AI-powered traffic sign recognition platform combining ResNet50 deep learning with Generative AI explanations.**
 
-<p align="center">
-  <a href="https://traficvision-hzn85qcxy-acme-4a68.vercel.app"><strong>🚀 Live Application</strong></a>
-</p>
+[![Live Demo](https://img.shields.io/badge/Live%20Demo-Visit%20App-3B82F6?style=for-the-badge&logo=vercel&logoColor=white)](https://traficvision-hzn85qcxy-acme-4a68.vercel.app)
+[![TensorFlow](https://img.shields.io/badge/TensorFlow-Keras-FF6F00?style=for-the-badge&logo=tensorflow&logoColor=white)](https://www.tensorflow.org/)
+[![FastAPI](https://img.shields.io/badge/FastAPI-Backend-009688?style=for-the-badge&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
+[![ResNet50](https://img.shields.io/badge/Model-ResNet50-8A2BE2?style=for-the-badge)](https://keras.io/api/applications/resnet/)
+[![Groq](https://img.shields.io/badge/Groq-GPT--OSS-7C4DFF?style=for-the-badge)](https://groq.com/)
 
----
+[**Live Application**](https://traficvision-hzn85qcxy-acme-4a68.vercel.app) · [Features](#-features) · [Architecture](#-architecture) · [Tech Stack](#-tech-stack) · [Model Details](#-model-details) · [Quick Start](#-quick-start) · [API Reference](#-api-reference) · [Roadmap](#-roadmap)
 
-## 📑 Table of Contents
-
-- [Live Application](#live-application)
-- [Overview](#overview)
-- [Features](#features)
-- [Tech Stack](#tech-stack)
-- [AI Model](#ai-model)
-- [Project Structure](#project-structure)
-- [Installation and Setup](#installation-and-setup)
-- [API Reference](#api-reference)
-- [Application Workflow](#application-workflow)
-- [Deployment](#deployment)
-- [Environment Variables](#environment-variables)
-- [Future Improvements](#future-improvements)
-- [Project Information](#project-information)
+</div>
 
 ---
 
-<a id="live-application"></a>
-## 🚀 Live Application
+## 🚦 Overview
 
-Try TrafficVision:
+**TrafficVision** is an AI-powered traffic sign recognition system that identifies traffic signs from uploaded images and generates intelligent explanations of the recognized signs.
 
-**[Open TrafficVision](https://traficvision-hzn85qcxy-acme-4a68.vercel.app)**
+Powered by a trained **ResNet50 deep learning model**, the system classifies images into **43 traffic sign categories** from the German Traffic Sign Recognition Benchmark (GTSRB).
 
----
+TrafficVision also integrates **Groq AI** to transform model predictions into human-readable explanations, making traffic sign recognition more informative and accessible.
 
-<a id="overview"></a>
-## 🧭 Overview
+Unlike a traditional image classifier that simply returns a class label, TrafficVision combines computer vision and Generative AI to provide both recognition results and contextual explanations.
 
-TrafficVision uses deep learning to recognize traffic signs in images. After a sign is classified, the application can use Groq AI to generate an accessible explanation of the predicted sign.
-
-The system is built around three main components:
-
-1. **Computer Vision:** A trained ResNet50 model classifies traffic sign images.
-2. **Backend API:** FastAPI handles image requests, model inference, and explanation requests.
-3. **Generative AI:** Groq AI generates human-readable information about the recognized sign.
+> 🔗 **Try it now:** [Open TrafficVision](https://traficvision-hzn85qcxy-acme-4a68.vercel.app)
 
 ---
 
-<a id="features"></a>
 ## ✨ Features
 
-- **43 Traffic Sign Classes:** Recognizes 43 traffic sign categories from the German Traffic Sign Recognition Benchmark (GTSRB).
-- **ResNet50 Classification:** Uses a trained ResNet50 architecture for image-based traffic sign recognition.
-- **AI-Powered Explanations:** Integrates Groq AI to explain recognized traffic signs in natural language.
-- **Image Upload:** Supports JPG, PNG, and WEBP image formats.
-- **Confidence Scores:** Returns a confidence score with the predicted class.
-- **Lazy Model Loading:** Loads TensorFlow and the trained model when a prediction is requested rather than during initial application startup.
-- **REST API:** Provides backend functionality through FastAPI endpoints.
-- **Web Interface:** Offers a responsive interface for submitting images and viewing recognition results.
+| | Feature | Description |
+|---|---|---|
+| 🧠 | **Deep Learning Classification** | ResNet50-based image classification using TensorFlow/Keras. |
+| 🚦 | **43 Traffic Sign Classes** | Recognizes 43 different traffic sign categories from GTSRB. |
+| 📊 | **Confidence Scores** | Displays the model's confidence alongside predictions. |
+| 💬 | **AI-Powered Explanations** | Groq AI generates natural-language explanations of recognized signs. |
+| 🖼️ | **Image Upload** | Supports JPG, PNG, and WEBP image formats. |
+| ⚡ | **REST API** | FastAPI handles image processing, inference, and explanation requests. |
+| 🔄 | **Lazy Model Loading** | Loads TensorFlow and the trained model when prediction is requested. |
+| 📱 | **Responsive Interface** | Provides a modern web interface for interacting with the recognition system. |
 
 ---
 
-<a id="tech-stack"></a>
-## 🛠️ Tech Stack
+## 🏗️ Architecture
 
-| Technology | Purpose |
+TrafficVision combines a React frontend, FastAPI backend, ResNet50 classification model, and Groq AI explanation service.
+
+```mermaid
+flowchart LR
+    U["👤 User"] -->|"Upload image"| F["React + Vite Frontend"]
+
+    F -->|"POST /predict"| B["FastAPI Backend"]
+
+    B -->|"Preprocessed image"| M["ResNet50 Model<br/>TensorFlow / Keras"]
+
+    M -->|"Predicted class + confidence"| B
+
+    B -->|"Explanation request"| G["Groq GPT-OSS"]
+
+    G -->|"Natural-language explanation"| B
+
+    B -->|"JSON response"| F
+
+    F -->|"Display results"| U
+```
+
+### Application Workflow
+
+1. The user uploads a traffic sign image through the web interface.
+2. The frontend sends the image to the FastAPI backend.
+3. The backend loads the trained ResNet50 model when a prediction is requested.
+4. The uploaded image is preprocessed for model inference.
+5. ResNet50 predicts one of the 43 GTSRB traffic sign categories.
+6. The backend returns the predicted class and confidence score.
+7. Groq AI generates a human-readable explanation of the recognized sign when requested.
+8. The frontend displays the recognition result and explanation.
+
+---
+
+## 🧰 Tech Stack
+
+| Layer | Technology |
 |---|---|
-| Python | Backend programming |
-| TensorFlow / Keras | Deep learning and model inference |
-| ResNet50 | Traffic sign image classification |
-| NumPy | Numerical processing |
-| Pillow (PIL) | Image processing |
-| FastAPI | REST API development |
-| Groq AI | AI-generated traffic sign explanations |
-| LangChain Groq | Groq model integration |
-| Vercel | Frontend deployment |
-| FastAPI Cloud | Backend deployment |
+| **Programming Language** | Python |
+| **Deep Learning Framework** | TensorFlow / Keras |
+| **Model Architecture** | ResNet50 |
+| **Dataset** | German Traffic Sign Recognition Benchmark (GTSRB) |
+| **Numerical Processing** | NumPy |
+| **Image Processing** | Pillow (PIL) |
+| **Backend** | FastAPI |
+| **AI Explanations** | Groq API (GPT-OSS) |
+| **LLM Integration** | LangChain Groq |
+| **Frontend** | React, Vite |
+| **Deployment** | Vercel, FastAPI Cloud |
 
 ---
 
-<a id="ai-model"></a>
-## 🧠 AI Model
+## 🧠 Model Details
 
-TrafficVision uses a trained **ResNet50** model to classify traffic sign images into one of 43 categories.
+TrafficVision uses a trained **ResNet50** architecture for multi-class traffic sign image classification.
 
-### Model Details
+### Model Specifications
 
-| Property | Details |
+| Property | Value |
 |---|---|
 | Architecture | ResNet50 |
+| Framework | TensorFlow / Keras |
 | Dataset | German Traffic Sign Recognition Benchmark (GTSRB) |
-| Number of classes | 43 |
+| Number of Classes | 43 |
+| Task | Multi-class image classification |
 | Input | Traffic sign image |
-| Output | Predicted traffic sign class and confidence score |
+| Output | Predicted class and confidence score |
+| Model Format | `.keras` |
 
-### Model Location
-
-The trained model is stored in the following directory:
+### Trained Model Location
 
 ```text
 saved_models/
@@ -107,12 +126,68 @@ saved_models/
     └── resnet50_model.keras
 ```
 
-The model is loaded on demand when the first prediction is requested. This lazy-loading approach helps reduce the application's initial startup and memory overhead.
+The model is loaded on demand rather than during application startup, helping reduce initial memory consumption.
+
+### Supported Traffic Sign Classes
+
+TrafficVision recognizes all 43 categories from the GTSRB dataset.
+
+<details>
+<summary><strong>View all 43 traffic sign classes</strong></summary>
+
+| Class ID | Traffic Sign |
+|---:|---|
+| 0 | Speed limit (20 km/h) |
+| 1 | Speed limit (30 km/h) |
+| 2 | Speed limit (50 km/h) |
+| 3 | Speed limit (60 km/h) |
+| 4 | Speed limit (70 km/h) |
+| 5 | Speed limit (80 km/h) |
+| 6 | End of speed limit (80 km/h) |
+| 7 | Speed limit (100 km/h) |
+| 8 | Speed limit (120 km/h) |
+| 9 | No passing |
+| 10 | No passing for vehicles over 3.5 metric tons |
+| 11 | Right-of-way at the next intersection |
+| 12 | Priority road |
+| 13 | Yield |
+| 14 | Stop |
+| 15 | No vehicles |
+| 16 | Vehicles over 3.5 metric tons prohibited |
+| 17 | No entry |
+| 18 | General caution |
+| 19 | Dangerous curve to the left |
+| 20 | Dangerous curve to the right |
+| 21 | Double curve |
+| 22 | Bumpy road |
+| 23 | Slippery road |
+| 24 | Road narrows on the right |
+| 25 | Road work |
+| 26 | Traffic signals |
+| 27 | Pedestrians |
+| 28 | Children crossing |
+| 29 | Bicycles crossing |
+| 30 | Beware of ice/snow |
+| 31 | Wild animals crossing |
+| 32 | End of all speed and passing limits |
+| 33 | Turn right ahead |
+| 34 | Turn left ahead |
+| 35 | Ahead only |
+| 36 | Go straight or right |
+| 37 | Go straight or left |
+| 38 | Keep right |
+| 39 | Keep left |
+| 40 | Roundabout mandatory |
+| 41 | End of no passing |
+| 42 | End of no passing by vehicles over 3.5 metric tons |
+
+</details>
 
 ---
 
-<a id="project-structure"></a>
-## 📂 Project Structure
+## 📁 Project Structure
+
+### Backend
 
 ```text
 TrafficVision/
@@ -129,14 +204,35 @@ TrafficVision/
 └── README.md
 ```
 
-> The frontend may be maintained in a separate project or directory, depending on the deployment setup.
+### Frontend
+
+The frontend is maintained separately and deployed through Vercel.
+
+```text
+trafficvision-frontend/
+│
+├── public/
+├── src/
+│   ├── components/
+│   ├── App.jsx
+│   └── main.jsx
+│
+├── index.html
+├── package.json
+└── vite.config.js
+```
 
 ---
 
-<a id="installation-and-setup"></a>
-## ⚙️ Installation and Setup
+## 🚀 Quick Start
 
-Follow these steps to run the TrafficVision backend locally.
+Follow these instructions to run the TrafficVision backend locally.
+
+### Prerequisites
+
+- Python 3.10+
+- Git
+- A [Groq API key](https://console.groq.com/)
 
 ### 1. Clone the Repository
 
@@ -145,7 +241,7 @@ git clone YOUR_REPOSITORY_URL
 cd TrafficVision
 ```
 
-Replace `YOUR_REPOSITORY_URL` with the actual Git repository URL.
+Replace `YOUR_REPOSITORY_URL` with your actual GitHub repository URL.
 
 ### 2. Create a Virtual Environment
 
@@ -155,19 +251,19 @@ python -m venv venv
 
 Activate the environment:
 
-**Windows PowerShell:**
+**Windows PowerShell**
 
 ```powershell
 .\venv\Scripts\Activate.ps1
 ```
 
-**Windows Command Prompt:**
+**Windows Command Prompt**
 
 ```bat
 venv\Scripts\activate.bat
 ```
 
-**Linux / macOS:**
+**Linux / macOS**
 
 ```bash
 source venv/bin/activate
@@ -184,12 +280,10 @@ pip install -r requirements.txt
 Create a `.env` file in the project root:
 
 ```env
-GROQ_API_KEY=your_groq_api_key
+GROQ_API_KEY=your_groq_api_key_here
 ```
 
-Replace the placeholder with your own Groq API key.
-
-**Security note:** Never publish your API key or commit your `.env` file to GitHub. Make sure `.env` is included in `.gitignore`.
+Replace the placeholder with your actual Groq API key.
 
 ### 5. Run the Backend
 
@@ -217,103 +311,158 @@ Interactive API documentation:
 http://127.0.0.1:8000/docs
 ```
 
+### 6. Run the Frontend
+
+If you have the frontend repository locally, navigate to its directory:
+
+```bash
+cd trafficvision-frontend
+```
+
+Install dependencies:
+
+```bash
+npm install
+```
+
+Configure the backend API URL according to the frontend's environment-variable setup, then start the development server:
+
+```bash
+npm run dev
+```
+
 ---
 
-<a id="api-reference"></a>
-## 🔗 API Reference
+## 🔐 Environment Variables
 
-TrafficVision exposes the following FastAPI endpoints:
+### Backend `.env`
 
-| Endpoint | Purpose |
+| Variable | Description |
 |---|---|
-| `GET /` | API homepage and application status |
-| `GET /ping` | Backend health check |
-| `POST /predict` | Classifies an uploaded traffic sign image |
-| `POST /description` | Generates an AI-powered explanation |
+| `GROQ_API_KEY` | API key for Groq AI integration |
 
-### Interactive Documentation
+```env
+GROQ_API_KEY=your_groq_api_key_here
+```
 
-When the backend is running locally, open:
+> ⚠️ Never commit `.env` files or expose API keys in public repositories. Add them to `.gitignore` and configure production secrets through your hosting provider.
+
+---
+
+## 📡 API Reference
+
+TrafficVision provides REST API endpoints through FastAPI.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| `GET` | `/` | API homepage and application status |
+| `GET` | `/ping` | Backend health check |
+| `POST` | `/predict` | Classifies an uploaded traffic sign image |
+| `POST` | `/description` | Generates an AI-powered explanation |
+
+### Interactive API Documentation
+
+FastAPI automatically generates interactive Swagger documentation.
+
+When running locally, visit:
 
 **[http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)**
 
-Use the Swagger UI to inspect endpoint schemas and test API requests.
-
-> The exact request fields and response structure depend on the implementation in `main.py`. Refer to the interactive API documentation for the authoritative schema.
+Use the documentation to inspect endpoint parameters, request formats, and response schemas.
 
 ---
 
-<a id="application-workflow"></a>
-## 🔄 Application Workflow
-
-1. The user uploads a traffic sign image through the web interface.
-2. The frontend sends the image to the FastAPI backend.
-3. The backend loads TensorFlow and the trained ResNet50 model when a prediction is first requested.
-4. The uploaded image is processed into the format expected by the model.
-5. ResNet50 predicts one of the 43 traffic sign categories.
-6. The backend returns the predicted class and confidence score.
-7. When an explanation is requested, the backend uses Groq AI to generate a human-readable description.
-8. The frontend displays the recognition result and explanation.
-
----
-
-<a id="deployment"></a>
 ## 🚀 Deployment
 
-TrafficVision uses separate frontend and backend deployments.
+TrafficVision uses separate deployment platforms for the frontend and backend.
 
 | Component | Platform |
 |---|---|
 | Frontend | Vercel |
 | Backend API | FastAPI Cloud |
+| AI Explanations | Groq API |
 
 ### Production Checklist
 
 Before deploying or updating the application:
 
-- Configure `GROQ_API_KEY` in the backend deployment environment.
-- Include the trained model file in the backend deployment.
-- Configure CORS to allow requests from the deployed frontend domain.
-- Confirm that the backend has sufficient memory for TensorFlow and ResNet50 inference.
-- Verify the health-check endpoint.
-- Test image uploads and prediction responses.
-- Test the AI explanation endpoint.
-- Confirm that the frontend is configured to use the correct backend API URL.
+- [ ] Configure `GROQ_API_KEY` in backend environment settings.
+- [ ] Include the trained ResNet50 model in the backend deployment.
+- [ ] Configure CORS to allow requests from the deployed frontend domain.
+- [ ] Ensure sufficient memory for TensorFlow and ResNet50 inference.
+- [ ] Verify the backend health-check endpoint.
+- [ ] Test image uploads and prediction responses.
+- [ ] Test AI-generated explanations.
+- [ ] Confirm the frontend uses the correct backend API URL.
 
 ---
 
-<a id="environment-variables"></a>
-## 🔐 Environment Variables
+## 🗺️ Roadmap
 
-| Variable | Description | Required |
-|---|---|---|
-| `GROQ_API_KEY` | API key used for Groq AI integration | For AI explanations |
+Potential improvements for future versions of TrafficVision:
 
-Keep credentials in environment variables rather than hardcoding them in source files.
-
----
-
-<a id="future-improvements"></a>
-## 📌 Future Improvements
-
-Potential areas for extending TrafficVision include:
-
-- Real-time traffic sign recognition through a camera.
-- Object detection for identifying multiple traffic signs in one image.
-- Faster inference through model optimization.
-- Support for additional traffic sign datasets.
-- Multilingual AI-generated explanations.
-- Mobile application integration.
+- [ ] Real-time traffic sign recognition using a camera.
+- [ ] Detection of multiple traffic signs in a single image.
+- [ ] Object detection integration.
+- [ ] Model optimization for faster inference.
+- [ ] Model performance dashboard with accuracy and confusion matrix.
+- [ ] Support for additional traffic sign datasets.
+- [ ] Multilingual AI-generated explanations.
+- [ ] Mobile application integration.
 
 ---
 
-<a id="project-information"></a>
-## 👨‍💻 Project Information
+## 🤝 Contributing
 
-**TrafficVision – AI Traffic Sign Recognition**
+Contributions, issues, and feature requests are welcome.
 
-An intelligent application that combines computer vision, deep learning, and generative AI to make traffic sign recognition more accessible and informative.
+To contribute:
+
+1. Fork the repository.
+2. Create a feature branch:
+
+   ```bash
+   git checkout -b feature/amazing-feature
+   ```
+
+3. Commit your changes:
+
+   ```bash
+   git commit -m "Add amazing feature"
+   ```
+
+4. Push your branch:
+
+   ```bash
+   git push origin feature/amazing-feature
+   ```
+
+5. Open a Pull Request.
 
 ---
 
-*Built with Python, TensorFlow, FastAPI, ResNet50, and Groq AI.*
+## 📄 License
+
+Distributed under the **MIT License**.
+
+See the `LICENSE` file for details.
+
+---
+
+## 👤 Author
+
+**Safi**  
+Data Science & Machine Learning
+
+- 🌐 **Live Application:** [TrafficVision](https://traficvision-hzn85qcxy-acme-4a68.vercel.app)
+- 💻 **GitHub:** [@safi-datascientist](https://github.com/safi-datascientist)
+
+---
+
+<div align="center">
+
+**If you found TrafficVision useful, consider giving the project a ⭐**
+
+*TrafficVision · Computer Vision Intelligence · 2026*
+
+</div>
