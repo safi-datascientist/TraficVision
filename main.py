@@ -1,5 +1,7 @@
 import os
 import time
+import socket
+import ipaddress
 
 # Start of the "time to ready" clock
 _LAUNCH_START = time.perf_counter()
@@ -9,13 +11,16 @@ from datetime import datetime, timezone
 from pathlib import Path
 from io import BytesIO
 from threading import Lock
+from urllib.parse import urlparse
 
 import numpy as np
+import httpx
 
 from PIL import Image, UnidentifiedImageError
 from fastapi import FastAPI, File, Request, UploadFile, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from dotenv import load_dotenv
+from starlette.datastructures import Headers
 from pydantic import BaseModel, Field
 
 try:
@@ -842,7 +847,119 @@ def predict(file: UploadFile = File(...)):
 
 
 # ==========================================
-# 11. DESCRIPTION ENDPOINT
+# 11. PREDICT FROM IMAGE URL
+# ==========================================
+# Same model as /predict, but takes a link (a plain string), so tools that
+# cannot upload files (such as an MCP connector) can use it.
+
+class ImageURLRequest(BaseModel):
+
+    image_url: str = Field(
+        description="Direct public https link to a JPG, PNG or WEBP image"
+    )
+
+
+def check_public_url(url: str):
+    """Blocks non-https links and addresses inside private networks."""
+
+    try:
+
+        parsed = urlparse(url)
+
+        if parsed.scheme != "https" or not parsed.hostname:
+            raise ValueError("Only https links are allowed.")
+
+        addresses = socket.getaddrinfo(parsed.hostname, parsed.port or 443)
+
+        for address in addresses:
+
+            if not ipaddress.ip_address(address[4][0]).is_global:
+                raise ValueError("Private network addresses are not allowed.")
+
+    except (ValueError, OSError) as e:
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Invalid image URL: {e}"
+        )
+
+
+def download_image(url: str) -> bytes:
+
+    check_public_url(url)
+
+    data = bytearray()
+
+    try:
+
+        # Redirects are not followed, so a link cannot jump to a private address.
+        with httpx.Client(timeout=15, follow_redirects=False) as client:
+
+            with client.stream("GET", url) as response:
+
+                if response.status_code != 200:
+
+                    raise HTTPException(
+                        status_code=400,
+                        detail=(
+                            f"Could not download image: the link returned "
+                            f"HTTP {response.status_code}. Use a direct link."
+                        )
+                    )
+
+                for chunk in response.iter_bytes():
+
+                    data.extend(chunk)
+
+                    if len(data) > MAX_UPLOAD_BYTES:
+
+                        raise HTTPException(
+                            status_code=413,
+                            detail=f"Image is too large. Maximum size is {MAX_UPLOAD_MB} MB."
+                        )
+
+    except (httpx.HTTPError, httpx.InvalidURL) as e:
+
+        raise HTTPException(
+            status_code=400,
+            detail=f"Could not download image: {e}"
+        )
+
+    return bytes(data)
+
+
+# Normal `def`: downloading and inference are both blocking.
+@app.post("/predict-url")
+def predict_url(request: ImageURLRequest):
+    """Predict a traffic sign from a public image link."""
+
+    data = download_image(request.image_url)
+
+    # Detect the type from the file itself (some hosts send a wrong header).
+    try:
+
+        with Image.open(BytesIO(data)) as image:
+            content_type = Image.MIME.get(image.format, "")
+
+    except (UnidentifiedImageError, Image.DecompressionBombError, OSError):
+
+        raise HTTPException(
+            status_code=400,
+            detail="The link is not a valid image."
+        )
+
+    upload = UploadFile(
+        file=BytesIO(data),
+        filename="image_from_url",
+        headers=Headers({"content-type": content_type})
+    )
+
+    # Reuse the same checks and model code as /predict.
+    return predict(upload)
+
+
+# ==========================================
+# 12. DESCRIPTION ENDPOINT
 # ==========================================
 
 class DescriptionRequest(BaseModel):

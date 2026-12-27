@@ -11,3 +11,4 @@ psutil
 # Only needed on your PC, to run convert_to_tflite.py (and as a local
 # fallback runtime). The server no longer uses TensorFlow.
 tensorflow==2.22.0
+httpx
