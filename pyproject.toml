@@ -12,6 +12,7 @@ dependencies = [
     "python-dotenv",
     "psutil",
     "fastmcp>=4.2.11",
+    "httpx>=0.29.0",
 ]
 
 [tool.fastapi]
