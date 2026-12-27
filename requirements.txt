@@ -1,9 +1,13 @@
-
+# Local development. The cloud build uses pyproject.toml instead.
 fastapi[standard]
 python-multipart
 numpy
 Pillow
-tensorflow==2.21.0
-langchain
+ai-edge-litert==2.5.0
 python-dotenv
 langchain-groq
+psutil
+
+# Only needed on your PC, to run convert_to_tflite.py (and as a local
+# fallback runtime). The server no longer uses TensorFlow.
+tensorflow==2.22.0

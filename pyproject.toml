@@ -1,4 +1,3 @@
-
 [project]
 name = "traffic-signal-api"
 version = "1.0.0"
@@ -8,10 +7,11 @@ dependencies = [
     "python-multipart",
     "numpy",
     "Pillow",
-    "tensorflow==2.21.0",
-    "langchain",
+    "ai-edge-litert==2.5.0",
     "langchain-groq",
     "python-dotenv",
+    "psutil",
+    "fastmcp>=4.2.11",
 ]
 
 [tool.fastapi]
@@ -27,7 +27,6 @@ exclude = [
     "vevn*",
     "venv*",
     ".venv*",
-    "saved_models*",
     "datasets*",
     "trafficvision-frontend*",
 ]
