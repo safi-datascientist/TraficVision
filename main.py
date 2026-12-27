@@ -884,39 +884,60 @@ def check_public_url(url: str):
         )
 
 
-def download_image(url: str) -> bytes:
+MAX_REDIRECTS = 5
 
-    check_public_url(url)
+
+def download_image(url: str) -> bytes:
 
     data = bytearray()
 
     try:
 
-        # Redirects are not followed, so a link cannot jump to a private address.
+        # Redirects are followed by hand, so every hop is checked
+        # and a link cannot jump to a private address.
         with httpx.Client(timeout=15, follow_redirects=False) as client:
 
-            with client.stream("GET", url) as response:
+            for _ in range(MAX_REDIRECTS + 1):
 
-                if response.status_code != 200:
+                check_public_url(url)
 
-                    raise HTTPException(
-                        status_code=400,
-                        detail=(
-                            f"Could not download image: the link returned "
-                            f"HTTP {response.status_code}. Use a direct link."
-                        )
-                    )
+                with client.stream("GET", url) as response:
 
-                for chunk in response.iter_bytes():
+                    if response.status_code in (301, 302, 303, 307, 308):
 
-                    data.extend(chunk)
+                        location = response.headers.get("location")
 
-                    if len(data) > MAX_UPLOAD_BYTES:
+                        if location:
+                            url = str(response.url.join(location))
+                            continue
+
+                    if response.status_code != 200:
 
                         raise HTTPException(
-                            status_code=413,
-                            detail=f"Image is too large. Maximum size is {MAX_UPLOAD_MB} MB."
+                            status_code=400,
+                            detail=(
+                                f"Could not download image: the link returned "
+                                f"HTTP {response.status_code}."
+                            )
                         )
+
+                    for chunk in response.iter_bytes():
+
+                        data.extend(chunk)
+
+                        if len(data) > MAX_UPLOAD_BYTES:
+
+                            raise HTTPException(
+                                status_code=413,
+                                detail=f"Image is too large. Maximum size is {MAX_UPLOAD_MB} MB."
+                            )
+
+                    return bytes(data)
+
+            raise HTTPException(
+                status_code=400,
+                detail="Could not download image: too many redirects."
+            )
 
     except (httpx.HTTPError, httpx.InvalidURL) as e:
 
@@ -924,8 +945,6 @@ def download_image(url: str) -> bytes:
             status_code=400,
             detail=f"Could not download image: {e}"
         )
-
-    return bytes(data)
 
 
 # Normal `def`: downloading and inference are both blocking.
